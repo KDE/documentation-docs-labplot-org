@@ -2,6 +2,15 @@ Getting Started
 ===================
 
 ############
+Platform Support
+############
+
+The Python SDK (``pylabplot`` module) is available on **Linux** and **macOS**. It is currently **not available on Windows** due to technical limitations with Windows DLL architecture.
+
+.. important::
+   If you are on Windows and want to use Python with LabPlot, you can use **Python Scripting within the application** (see :ref:`scripting`), which is fully supported. The limitation only affects using ``pylabplot`` from external Python scripts.
+
+############
 Installation
 ############
 

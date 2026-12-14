@@ -13,6 +13,35 @@ The objective of LabPlot's Software Development Kit (SDK) is to enable the utili
 .. important::
    Note, this part of LabPlot is still considered experimental. Consequently, there is no assurance regarding the stability of the API or the ABI at present.
 
+Platform Availability
+----------------------------------------
+
+The SDK is available on **Linux** and **macOS**. Due to technical limitations with Windows DLL architecture and virtual method inheritance across DLL boundaries, the Python SDK (``pylabplot`` module for external Python scripts) is currently **not available on Windows**.
+
+.. list-table:: SDK Platform Support
+   :header-rows: 1
+   :widths: 30 20 20 20
+
+   * - Feature
+     - Linux
+     - macOS
+     - Windows
+   * - C++ SDK (liblabplot)
+     - ✓
+     - ✓
+     - ✓
+   * - Python SDK (pylabplot)
+     - ✓
+     - ✓
+     - ✗
+   * - Python Scripting (in-app)
+     - ✓
+     - ✓
+     - ✓
+
+.. note::
+   **Python Scripting within LabPlot** (see :ref:`scripting`) is fully supported on all platforms including Windows. This allows you to write Python scripts inside LabPlot to automate tasks and manipulate your data. The limitation only affects the external Python SDK where you would ``import pylabplot`` from a standalone Python script outside of LabPlot.
+
 Below is a small demo to get an impression about what is possible showing how to import a text file, how to visualize the imported data in a histogram, how to perform a distribution fit and how to export the final result to PDF:
 
 .. tabs::

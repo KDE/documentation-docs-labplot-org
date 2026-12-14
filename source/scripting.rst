@@ -18,6 +18,28 @@ Scripting within the application allows users to create scripts that can perform
 It provides access to the application's functionalities and to the current application runtime through a well-defined API.
 This is particularly useful for batch processing of data sets and for automating complex or repetitive workflows. Currently, the only supported scripting language in LabPlot is Python.
 
+Platform Support
+----------------------------------------
+
+Python scripting within LabPlot is **fully supported on all platforms**: Linux, macOS, and Windows.
+
+.. list-table:: Python Features by Platform
+   :header-rows: 1
+   :widths: 40 20 20 20
+
+   * - Feature
+     - Linux
+     - macOS
+     - Windows
+   * - Python Scripting (in-app)
+     - ✓
+     - ✓
+     - ✓
+   * - Python SDK (external scripts)
+     - ✓
+     - ✓
+     - ✗
+
 .. note::
     Although there are similarities and overlaps in the functionality provided by the :ref:`computational_notebooks` and the :ref:`sdk_python`, where Python can be used to combine LabPlot's functionality with the power of Python and other external modules, they are distinct and serve different purposes. **Computation Notebooks** are primarily designed for interactive data analysis and visualisation within a REPL interface (read-evaluate-print loop), while the **Python SDK** enables LabPlot's functionality to be used in external Python applications. In contrast, **Python Scripting** within the application focuses on automating tasks and workflows within the running LabPlot application itself.
 
@@ -103,7 +125,7 @@ Usage of Python Packages
 
 The Python scripting environment in LabPlot allows you to use external Python packages in your scripts. The Python environment used depends on how LabPlot was installed:
 
-- **Bundled Python distributions** (macOS, Windows, AppImage, Flatpak): LabPlot includes its own Python interpreter
+- **Bundled Python distributions** (macOS, Windows, AppImage, Flatpak): LabPlot includes its own Python interpreter with PySide6
 - **System installations** (Linux package managers like apt, dnf, pacman): LabPlot uses the system's Python interpreter
 
 Checking Your Python Environment
@@ -129,46 +151,73 @@ Installing Additional Packages
 
 The installation method depends on whether LabPlot uses a bundled Python or the system Python.
 
-**For Bundled Python Distributions (macOS, Windows, AppImage, Flatpak)**
+**For Bundled Python Distributions (macOS, Windows)**
 
-You have two main approaches for installing additional Python packages:
+The bundled Python distribution includes only the Python standard library and PySide6 (required for the scripting bindings). It does not include pip or other package managers.
 
-**Option 1: Install into User Site-Packages (Recommended)**
+To use additional Python packages (such as NumPy, SciPy, or pandas), you can install the same Python version on your system and create a virtual environment:
 
-The simplest method is to install packages directly from within LabPlot's Python scripting environment using pip. This works on all platforms with bundled Python:
+1. Download and install Python 3.14 from https://www.python.org/downloads/
+
+2. Open a terminal (Terminal.app on macOS, Command Prompt on Windows) and create a virtual environment:
+
+   **macOS:**
+
+   .. code-block:: bash
+
+      # Create the virtual environment
+      python3.14 -m venv ~/labplot-venv
+
+      # Activate it
+      source ~/labplot-venv/bin/activate
+
+      # Install packages
+      pip install numpy scipy pandas
+
+   **Windows:**
+
+   .. code-block:: bat
+
+      :: Create the virtual environment
+      py -3.14 -m venv %USERPROFILE%\labplot-venv
+
+      :: Activate it
+      %USERPROFILE%\labplot-venv\Scripts\activate.bat
+
+      :: Install packages
+      pip install numpy scipy pandas
+
+3. In LabPlot, go to **Settings → Configure LabPlot → Scripting**
+
+4. Under **Python Environment**, select the virtual environment's Python executable:
+
+   - **macOS:** ``~/labplot-venv/bin/python3``
+   - **Windows:** ``%USERPROFILE%\labplot-venv\Scripts\python.exe``
+
+5. Click **Apply** and restart LabPlot
+
+.. important::
+   The Python version of the virtual environment must match LabPlot's bundled Python version (currently 3.14). Using a different version will cause compatibility issues with the scripting bindings.
+
+**For Linux Bundled Distributions (AppImage, Flatpak)**
+
+For AppImage and Flatpak distributions, you can install packages into user site-packages from within LabPlot:
 
 .. code-block:: python
 
-   import pip
-   pip.main(['install', 'numpy', '--user'])
+   import subprocess
+   import sys
+   subprocess.check_call([sys.executable, '-m', 'ensurepip', '--user'])
+   subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', 'numpy'])
 
-The ``--user`` flag installs packages to your user's Python directory, making them available to LabPlot while keeping them separate from the bundled Python installation:
-
-- **Linux:** ``~/.local/lib/python3.x/site-packages/``
-- **macOS:** ``~/Library/Python/3.x/site-packages/``
-- **Windows:** ``%APPDATA%\Python\Python3x\site-packages\``
-
-After installation, you can import and use the package:
+After installation, restart LabPlot and you can import the package:
 
 .. code-block:: python
 
    import numpy as np
    print(np.__version__)
 
-You can install multiple packages in one script:
-
-.. code-block:: python
-
-   import pip
-
-   # Install common scientific packages
-   packages = ['numpy', 'scipy', 'pandas', 'scikit-learn']
-
-   for package in packages:
-       pip.main(['install', package, '--user'])
-       print(f"Installed {package}")
-
-**Option 2: Use a Virtual Environment**
+**Using a Virtual Environment (Linux System Installations)**
 
 For more control over package versions or complete environment isolation, you can configure LabPlot to use a Python virtual environment. This is particularly useful for:
 
@@ -176,30 +225,31 @@ For more control over package versions or complete environment isolation, you ca
 - Isolating dependencies between projects
 - Testing packages before installing them globally
 
-To set up and use a virtual environment:
+.. important::
+   Virtual environments only work with Linux system installations where LabPlot uses the system Python. On macOS and Windows, the bundled Python cannot create virtual environments because its library paths are configured for running within the LabPlot application.
 
-1. Create a virtual environment and install packages (using your system's Python or the bundled Python):
+To set up and use a virtual environment on Linux:
+
+1. Open a terminal
+
+2. Create and set up the virtual environment:
 
    .. code-block:: bash
 
-      # Linux/macOS
-      python3 -m venv ~/labplot-env
-      source ~/labplot-env/bin/activate
+      # Create the virtual environment
+      python3 -m venv ~/labplot-venv
+
+      # Activate it
+      source ~/labplot-venv/bin/activate
+
+      # Install packages (the prompt should now show "(labplot-venv)")
       pip install numpy scipy pandas
 
-      # Windows (Command Prompt)
-      python -m venv %USERPROFILE%\labplot-env
-      %USERPROFILE%\labplot-env\Scripts\activate.bat
-      pip install numpy scipy pandas
+3. In LabPlot, go to **Settings → Configure LabPlot → Scripting**
 
-2. In LabPlot, go to **Settings → Configure LabPlot → Scripting**
+4. Under **Python Environment**, browse to select your virtual environment's Python executable: ``~/labplot-venv/bin/python3``
 
-3. Under **Python Environment**, browse to select your virtual environment's Python executable:
-
-   - **Linux/macOS:** ``~/labplot-env/bin/python`` or ``~/labplot-env/bin/python3``
-   - **Windows:** ``%USERPROFILE%\labplot-env\Scripts\python.exe``
-
-4. Click **Apply** and restart LabPlot for the changes to take effect
+5. Click **Apply** and restart LabPlot for the changes to take effect
 
 The configured virtual environment will be used for all Python scripting in LabPlot until you change the setting back to the default (empty path uses the bundled Python).
 
