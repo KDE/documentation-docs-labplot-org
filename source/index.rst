@@ -456,6 +456,40 @@ This section describes how to use the LabPlot SDK.
    sdk
 
 ########################
+Example Projects
+########################
+
+LabPlot ships with example projects demonstrating various features.
+
+.. container:: toctile
+
+    .. container:: tile no-descr
+
+        :ref:`example_projects_general`
+
+    .. container:: tile no-descr
+
+        :ref:`example_projects_statistics`
+
+    .. container:: tile no-descr
+
+        :ref:`example_projects_analysis`
+
+    .. container:: tile no-descr
+
+        :ref:`example_projects_computing`
+
+    .. container:: tile no-descr
+
+        :ref:`example_projects_scripting`
+
+.. toctree::
+   :maxdepth: 2
+   :hidden:
+
+   example_projects
+
+########################
 Tutorials
 ########################
 Tutorials and HOWTOs
